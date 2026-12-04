@@ -10,6 +10,12 @@ import { updateManager } from './autoUpdater';
 let mainWindow: BrowserWindow | null = null;
 let dataFolder: string | null = null;
 
+// E2E test hook: run against an isolated userData dir (settings.json, logs)
+// so Playwright suites never touch the developer's real profile.
+if (process.env.SOLO_USER_DATA_DIR) {
+  app.setPath('userData', process.env.SOLO_USER_DATA_DIR);
+}
+
 const SETTINGS_FILE = path.join(app.getPath('userData'), 'settings.json');
 
 // ── On-device transcription (Vosk via koffi FFI) ──
@@ -332,6 +338,11 @@ protocol.registerSchemesAsPrivileged([
 
 const loadSettings = async () => {
   try {
+    // E2E test hook: pre-seeded fixture workspace, skips the native folder dialog.
+    if (process.env.SOLO_DATA_DIR) {
+      dataFolder = process.env.SOLO_DATA_DIR;
+      return;
+    }
     if (existsSync(SETTINGS_FILE)) {
       const data = await fs.readFile(SETTINGS_FILE, 'utf-8');
       const settings = JSON.parse(data);
@@ -366,7 +377,10 @@ const createWindow = () => {
 
   if (process.env.NODE_ENV === 'development') {
     mainWindow.loadURL('http://localhost:5173');
-    mainWindow.webContents.openDevTools();
+    // E2E test hook: DevTools steal focus and break screenshots/assertions.
+    if (!process.env.SOLO_NO_DEVTOOLS) {
+      mainWindow.webContents.openDevTools();
+    }
   } else {
     const indexPath = path.join(process.resourcesPath, 'dist', 'index.html');
     mainWindow.loadFile(indexPath);
@@ -908,6 +922,11 @@ ipcMain.handle('get-data-folder', async () => {
 
 ipcMain.handle('select-file', async (_, filters?: { name: string; extensions: string[] }[]) => {
   if (!mainWindow) return { success: false, error: 'No window available' };
+
+  // E2E test hook: native open-dialogs are not automatable; return a pre-set path.
+  if (process.env.SOLO_E2E_PICK_FILE) {
+    return { success: true, path: process.env.SOLO_E2E_PICK_FILE };
+  }
 
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
