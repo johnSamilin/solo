@@ -39,7 +39,6 @@ test.describe('WS — workspace, notebooks, sidebar', () => {
   });
 
   test('WS-10 note created in a freshly created notebook lands inside it on disk', async ({}, testInfo) => {
-    test.fail(true, 'live bug #86: createNotebook keeps Notebook.path undefined, so createNote falls back to the data-folder root while the UI shows the note inside the notebook; remove annotation when fixed');
     app = await launchSolo(testInfo);
     await createNotebook(app.page, 'My Test Notebook');
     await selectNotebook(app.page, 'My Test Notebook');

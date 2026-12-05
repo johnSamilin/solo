@@ -530,7 +530,10 @@ export class NotesStore {
           id: result.path,
           name,
           parentId,
-          isExpanded: true
+          isExpanded: true,
+          // Keep the on-disk path so createNote() can resolve the target dir;
+          // without it notes are created at the data-folder root (#86).
+          path: result.path
         };
         runInAction(() => {
           this.notebooks = this.notebooks.concat(newNotebook);
