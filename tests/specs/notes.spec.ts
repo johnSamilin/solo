@@ -66,4 +66,32 @@ test.describe('NOTE — note lifecycle & editor', () => {
     const note = app.dump()['Inbox/Welcome.html'];
     if (note.type === 'html') expect(note.html).toContain('Lorem ipsum');
   });
+
+  test('NOTE-14 contextmenu on text keeps the native copy menu; images get the custom menu (#82)', async ({}, testInfo) => {
+    app = await launchSolo(testInfo, { fixture: 'basic' });
+    await openNote(app.page, 'Welcome');
+    await app.page.locator('#note-editor-content p').first().waitFor();
+
+    // On text the contextmenu default action must survive — that is what shows
+    // the system copy/paste menu on Android WebView (#82).
+    const preventedOnText = await app.page.evaluate(() => {
+      const p = document.querySelector('#note-editor-content p');
+      if (!p) return null;
+      const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 100, clientY: 100 });
+      p.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(preventedOnText).toBe(false);
+
+    // On images the app still suppresses the native menu and shows its own.
+    const preventedOnImage = await app.page.evaluate(() => {
+      const img = document.querySelector('#note-editor-content img');
+      if (!img) return null;
+      const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 100, clientY: 100 });
+      img.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(preventedOnImage).toBe(true);
+    await expect(app.page.locator('.image-context-menu')).toBeVisible();
+  });
 });

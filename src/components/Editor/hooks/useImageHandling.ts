@@ -53,9 +53,13 @@ export const useImageHandling = (editor: Editor | null) => {
   }, [notesStore.selectedNote?.content]);
 
   const handleImageContextMenu = (e: MouseEvent) => {
-    e.preventDefault();
     const target = e.target as HTMLElement;
     if (target.tagName === 'IMG') {
+      // Suppress the native menu only for images, in favor of the custom image
+      // menu. On text the default action must stay intact: on Android WebView
+      // it is the system copy/paste action menu triggered by long-press (#82),
+      // on desktop it is the native context menu.
+      e.preventDefault();
       setContextMenu({
         x: e.clientX,
         y: e.clientY,
