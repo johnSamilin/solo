@@ -12,7 +12,6 @@ test.afterEach(async ({}, testInfo) => {
 
 test.describe('MOVE — moving notes between notebooks', () => {
   test('MOVE-01 html + json physically move, nothing left behind (#33)', async ({}, testInfo) => {
-    test.fail(true, 'live regression of #33, filed as #85: updateNote({notebookId}) moves the note in memory only, files stay in the old folder; remove annotation when fixed');
     app = await launchSolo(testInfo, { fixture: 'basic' });
     await openNote(app.page, 'Welcome');
     await moveNoteTo(app.page, 'Projects');

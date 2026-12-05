@@ -50,6 +50,10 @@ function wrapAndroidBridge(): ElectronAPI | null {
       Promise.resolve(parseJson(bridge.deleteNotebook(relativePath))),
     renameNote: (relativePath: string, newName: string) =>
       Promise.resolve(parseJson(bridge.renameNote(relativePath, newName))),
+    moveNote: (relativePath: string, targetNotebookPath: string) =>
+      bridge.moveNote
+        ? Promise.resolve(parseJson(bridge.moveNote(relativePath, targetNotebookPath)))
+        : Promise.resolve({ success: false, error: 'Not supported on this Android client' }),
     renameNotebook: (relativePath: string, newName: string) =>
       Promise.resolve(parseJson(bridge.renameNotebook(relativePath, newName))),
     selectFile: () => Promise.resolve({ success: false, error: 'Not supported on Android' }),

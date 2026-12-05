@@ -1606,6 +1606,55 @@ ipcMain.handle('rename-note', async (_, relativePath: string, newName: string) =
   }
 });
 
+ipcMain.handle('move-note', async (_, relativePath: string, targetNotebookPath: string) => {
+  try {
+    if (!dataFolder) {
+      return { success: false, error: 'No data folder selected' };
+    }
+
+    const fullPath = path.join(dataFolder, relativePath);
+    const targetDir = path.join(dataFolder, targetNotebookPath || '');
+
+    if (!(await isPathSafe(fullPath, dataFolder)) || !(await isPathSafe(targetDir, dataFolder))) {
+      return { success: false, error: 'Invalid path: path traversal detected' };
+    }
+
+    if (!existsSync(fullPath)) {
+      return { success: false, error: 'Note file does not exist' };
+    }
+
+    await fs.mkdir(targetDir, { recursive: true });
+
+    const ext = path.extname(fullPath);
+    const baseName = path.basename(fullPath, ext);
+    const newFilePath = path.join(targetDir, `${baseName}${ext}`);
+
+    if (existsSync(newFilePath)) {
+      return { success: false, error: 'A note with this name already exists in the target notebook' };
+    }
+
+    const oldJsonPath = fullPath.replace(new RegExp(`\\${ext}$`), '.json');
+    const newJsonPath = path.join(targetDir, `${baseName}.json`);
+
+    await fs.rename(fullPath, newFilePath);
+    if (existsSync(oldJsonPath)) {
+      await fs.rename(oldJsonPath, newJsonPath);
+    }
+
+    if (ext === '.html') {
+      const oldCssPath = fullPath.replace(/\.html$/, '.css');
+      if (existsSync(oldCssPath)) {
+        await fs.rename(oldCssPath, path.join(targetDir, `${baseName}.css`));
+      }
+    }
+
+    const relativeNewPath = path.relative(dataFolder, newFilePath);
+    return { success: true, newPath: relativeNewPath };
+  } catch (error) {
+    return { success: false, error: (error as Error).message };
+  }
+});
+
 ipcMain.handle('rename-notebook', async (_, relativePath: string, newName: string) => {
   try {
     if (!dataFolder) {

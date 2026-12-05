@@ -170,7 +170,44 @@ export class NotesStore {
 
     const note = this.notes[noteIndex];
 
-    if (api?.renameNote && note?.path && updates.title && updates.title !== note.title) {
+    // Moving to another notebook (#85): physically relocate html/json/css via
+    // the native move-note call, then re-point the in-memory note at the new
+    // path. Note identity (metadata id, createdAt) is preserved — only paths
+    // and notebookId change.
+    const moveToNotebookId =
+      updates.notebookId !== undefined && updates.notebookId !== note.notebookId
+        ? updates.notebookId
+        : undefined;
+
+    if (moveToNotebookId !== undefined && api?.moveNote && note?.path) {
+      const targetNotebookPath = moveToNotebookId
+        ? this.notebooks.find(nb => nb.id === moveToNotebookId)?.path || moveToNotebookId
+        : '';
+      const oldPath = note.path;
+      const result = await api.moveNote(oldPath, targetNotebookPath);
+      if (!result.success || !result.newPath) {
+        console.error('Failed to move note file:', result.error);
+        return;
+      }
+
+      const isPdf = note.fileType === 'pdf';
+      this.notes[noteIndex] = {
+        ...note,
+        ...updates,
+        path: result.newPath,
+        filePath: result.newPath,
+        cssPath: isPdf ? undefined : result.newPath.replace('.html', '.css'),
+      };
+
+      if (this.selectedNote?.id === noteId) {
+        this.selectedNote = this.notes[noteIndex];
+      }
+
+      // A move relocates the files on disk: re-index the note at both its old
+      // and new path.
+      this.reindexNote(oldPath);
+      this.reindexNote(result.newPath);
+    } else if (api?.renameNote && note?.path && updates.title && updates.title !== note.title) {
       const oldPath = note.path;
       const result = await api.renameNote(note.path, updates.title);
       if (!result.success) {

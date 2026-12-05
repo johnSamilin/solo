@@ -150,6 +150,8 @@ export interface ElectronAPI {
   deleteNote: (relativePath: string) => Promise<{ success: boolean; error?: string }>;
   deleteNotebook: (relativePath: string) => Promise<{ success: boolean; error?: string }>;
   renameNote: (relativePath: string, newName: string) => Promise<{ success: boolean; newPath?: string; error?: string }>;
+  /** Move a note (html + json + css) into another notebook folder. Optional: older native bridges may lack it. */
+  moveNote?: (relativePath: string, targetNotebookPath: string) => Promise<{ success: boolean; newPath?: string; error?: string }>;
   renameNotebook: (relativePath: string, newName: string) => Promise<{ success: boolean; newPath?: string; error?: string }>;
   openPdfFile: (relativePath: string) => Promise<{ success: boolean; data?: string; error?: string }>;
   selectFile: (filters?: { name: string; extensions: string[] }[]) => Promise<{ success: boolean; path?: string; error?: string }>;
@@ -313,6 +315,7 @@ interface AndroidBridgeRaw {
   openPdfFile(relativePath: string): string;
   deleteNotebook(relativePath: string): string;
   renameNote(relativePath: string, newName: string): string;
+  moveNote?(relativePath: string, targetNotebookPath: string): string;
   renameNotebook(relativePath: string, newName: string): string;
   uploadImage(base64Data: string, fileName: string): string;
   uploadAudio(base64Data: string, fileName: string): string;

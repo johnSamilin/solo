@@ -482,6 +482,30 @@ export function createStubAPI(): ElectronAPI {
       removeNode(relativePath);
       return { success: true };
     },
+    moveNote: async (relativePath: string, targetNotebookPath: string) => {
+      const fileName = relativePath.split('/').pop() || relativePath;
+      const newPath = targetNotebookPath ? `${targetNotebookPath}/${fileName}` : fileName;
+
+      // Ensure content is materialised before moving (in case it was lazy).
+      const content = await readContent(relativePath);
+      const meta = metadatas.get(relativePath);
+      if (content !== undefined) {
+        fileContents.set(newPath, content);
+        fileContents.delete(relativePath);
+      }
+      if (meta) {
+        metadatas.set(newPath, meta);
+        metadatas.delete(relativePath);
+      }
+      lazyPaths.delete(relativePath);
+
+      const node = removeNode(relativePath);
+      if (node) {
+        node.path = newPath;
+        findParentList(newPath).push(node);
+      }
+      return { success: true, newPath };
+    },
     renameNote: async (relativePath: string, newName: string) => {
       const parts = relativePath.split('/');
       const ext = parts[parts.length - 1].includes('.') ? '.' + parts[parts.length - 1].split('.').pop() : '.html';

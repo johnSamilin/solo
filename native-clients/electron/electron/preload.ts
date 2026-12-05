@@ -33,6 +33,7 @@ const api = {
   deleteNote: (relativePath: string) => ipcRenderer.invoke('delete-note', relativePath),
   deleteNotebook: (relativePath: string) => ipcRenderer.invoke('delete-notebook', relativePath),
   renameNote: (relativePath: string, newName: string) => ipcRenderer.invoke('rename-note', relativePath, newName),
+  moveNote: (relativePath: string, targetNotebookPath: string) => ipcRenderer.invoke('move-note', relativePath, targetNotebookPath),
   renameNotebook: (relativePath: string, newName: string) => ipcRenderer.invoke('rename-notebook', relativePath, newName),
   uploadImage: (imageData: string, fileName: string) => ipcRenderer.invoke('upload-image', imageData, fileName),
   uploadAudio: (audioData: string, fileName: string) => ipcRenderer.invoke('upload-audio', audioData, fileName),

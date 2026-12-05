@@ -308,6 +308,29 @@ class FileSystemManager(
         return newDir.relativeTo(root).path
     }
 
+    fun moveNote(relativePath: String, targetNotebookPath: String): String {
+        val root = rootFolder ?: throw IllegalStateException("Root folder not set")
+        val noteFile = resolveAndValidate(relativePath)
+        if (!noteFile.exists()) throw IllegalArgumentException("Note file not found: $relativePath")
+
+        val targetDir = if (targetNotebookPath.isEmpty()) root else resolveAndValidate(targetNotebookPath)
+        if (!targetDir.exists()) targetDir.mkdirs()
+
+        val newNoteFile = File(targetDir, noteFile.name)
+        if (newNoteFile.exists()) throw IllegalStateException("A note with this name already exists in the target notebook")
+
+        noteFile.renameTo(newNoteFile)
+
+        val baseName = noteFile.nameWithoutExtension
+        val oldJsonFile = File(noteFile.parentFile, "$baseName.json")
+        if (oldJsonFile.exists()) oldJsonFile.renameTo(File(targetDir, oldJsonFile.name))
+
+        val oldCssFile = File(noteFile.parentFile, "$baseName.css")
+        if (oldCssFile.exists()) oldCssFile.renameTo(File(targetDir, oldCssFile.name))
+
+        return newNoteFile.relativeTo(root).path
+    }
+
     fun saveImage(base64Data: String, fileName: String): String {
         val root = rootFolder ?: throw IllegalStateException("Root folder not set")
 

@@ -186,6 +186,16 @@ class WebViewBridge(
     }
 
     @JavascriptInterface
+    fun moveNote(relativePath: String, targetNotebookPath: String): String {
+        return try {
+            val newPath = fileSystemManager.moveNote(relativePath, targetNotebookPath)
+            """{"success":true,"newPath":"${SecurityUtils.escapeJson(newPath)}"}"""
+        } catch (e: Exception) {
+            """{"success":false,"error":"${SecurityUtils.escapeJson(e.message ?: "Unknown error")}"}"""
+        }
+    }
+
+    @JavascriptInterface
     fun uploadImage(base64Data: String, fileName: String): String {
         return try {
             val url = fileSystemManager.saveImage(base64Data, fileName)
