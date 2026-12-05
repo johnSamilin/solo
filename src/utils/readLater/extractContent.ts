@@ -123,7 +123,7 @@ function isUnlikelyCandidate(node: Element): boolean {
 }
 
 /** Remove script/style/etc subtrees in place. */
-function stripUnwanted(root: Element) {
+export function stripUnwanted(root: Element) {
   root.querySelectorAll('script, style, link, noscript, iframe, object, embed, form, button, input, select, textarea, nav, footer, header, aside, svg, video, audio, canvas, dialog, template')
     .forEach((node) => node.remove());
   root.querySelectorAll('[hidden], [aria-hidden="true"]').forEach((node) => node.remove());
@@ -197,7 +197,25 @@ export function extractArticle(rawHtml: string, baseUrl: string): ExtractedArtic
 
   stripUnwanted(doc.body);
 
-  // Score paragraphs and aggregate their score onto parent candidates.
+  const container = findArticleContainer(doc);
+
+  let html = '';
+  let excerpt: string | undefined;
+  if (container) {
+    html = sanitizeChildren(container).trim();
+    const tmp = parser.parseFromString(`<div>${html}</div>`, 'text/html');
+    excerpt = (tmp.body.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 300);
+  }
+
+  return { title, byline, html, excerpt, siteName };
+}
+
+/**
+ * Score paragraphs and aggregate their score onto parent candidates; return the
+ * best container (Readability-style). Shared by extractArticle and the
+ * computed-styles pipeline so both select the same article root.
+ */
+export function findArticleContainer(doc: Document): Element | null {
   const candidates = new Map<Element, number>();
   const paragraphs = doc.body.querySelectorAll('p, pre, td, blockquote');
 
@@ -239,13 +257,5 @@ export function extractArticle(rawHtml: string, baseUrl: string): ExtractedArtic
     });
   }
 
-  let html = '';
-  let excerpt: string | undefined;
-  if (container) {
-    html = sanitizeChildren(container).trim();
-    const tmp = parser.parseFromString(`<div>${html}</div>`, 'text/html');
-    excerpt = (tmp.body.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 300);
-  }
-
-  return { title, byline, html, excerpt, siteName };
+  return container;
 }

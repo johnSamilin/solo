@@ -156,12 +156,20 @@ export async function runSearch(page: Page, query: string): Promise<void> {
   await page.waitForTimeout(600);
 }
 
-export async function saveReadLater(page: Page, url: string, notebookName: string): Promise<void> {
+export async function saveReadLater(
+  page: Page,
+  url: string,
+  notebookName: string,
+  options?: { saveStyles?: boolean },
+): Promise<void> {
   await sidebarMenu(page, 'bookmark-plus');
   const urlInput = page.locator('.modal-input[type="url"]');
   await urlInput.waitFor();
   await urlInput.fill(url);
   await page.locator('.read-later-notebook-select').selectOption({ label: notebookName });
+  if (options?.saveStyles) {
+    await page.locator('.read-later-save-styles').check();
+  }
   await page.locator('.modal-actions button:not(.button-secondary)').click();
 }
 

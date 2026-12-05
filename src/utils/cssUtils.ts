@@ -6,7 +6,10 @@ export function injectNoteStyles(css: string, scopeSelector: string): void {
   try {
     const styleElement = document.createElement('style');
     styleElement.id = CUSTOM_STYLES_ID;
-    styleElement.textContent = `${scopeSelector} { ${css} }`;
+    // Legacy sidecars hold flat declarations and need the editor scope wrapper;
+    // newer sidecars (#83) contain full rules already anchored at
+    // #note-editor-content and are injected as-is.
+    styleElement.textContent = css.includes('{') ? css : `${scopeSelector} { ${css} }`;
 
     document.head.appendChild(styleElement);
   } catch (error) {

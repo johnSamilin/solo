@@ -3,15 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <title>Test Article Title</title>
+  <link rel="stylesheet" href="/article.css">
+  <style>
+    body { font-family: Georgia, serif; }
+    .article-body blockquote { font-style: italic; padding-left: 20px; }
+  </style>
   <nav><a href="/">Home</a><a href="/ads">Buy stuff</a></nav>
 </head>
 <body>
   <nav class="site-nav"><ul><li>Menu</li><li>Ads</li></ul></nav>
   <div class="advertisement">SPONSOR: buy our product now!!!</div>
-  <article>
+  <article class="article-body">
     <h1>Test Article Title</h1>
     <p>First paragraph of the real article content with enough words to be considered main text by the extractor.</p>
     <p>Second paragraph continues the real article content and adds more meaningful sentences here.</p>
+    <blockquote>A quoted sentence from someone wise about testing styles.</blockquote>
     <h2>Section</h2>
     <ul><li>point one</li><li>point two</li></ul>
   </article>

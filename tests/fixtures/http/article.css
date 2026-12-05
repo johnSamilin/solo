@@ -1,0 +1,16 @@
+/* External stylesheet for the read-later fixture (served by the test http server). */
+.article-body p {
+  color: rgb(0, 100, 0);
+  line-height: 1.8;
+}
+
+.article-body h2 {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+@media (min-width: 100px) {
+  .article-body p {
+    margin-bottom: 24px;
+  }
+}

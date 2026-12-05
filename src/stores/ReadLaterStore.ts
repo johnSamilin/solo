@@ -2,7 +2,7 @@ import { makeAutoObservable } from 'mobx';
 import { NotesStore } from './NotesStore';
 import { SettingsStore } from './SettingsStore';
 import { getNativeAPI } from '../utils/nativeBridge';
-import { extractArticle, extractArticleStyles } from '../utils/readLater';
+import { extractArticle, extractPageStyles } from '../utils/readLater';
 
 const MAX_TITLE_LENGTH = 150;
 
@@ -146,7 +146,11 @@ export class ReadLaterStore {
 
       const cssPath = htmlPath.replace(/\.html$/, '.css');
       if (this.saveStyles) {
-        const css = extractArticleStyles(fetchResult.content);
+        const css = await extractPageStyles(
+          fetchResult.content,
+          fetchResult.finalUrl || url,
+          api.fetchUrl,
+        );
         if (css) {
           await api.updateFile(cssPath, css);
         }

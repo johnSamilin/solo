@@ -112,6 +112,7 @@ export const ReadLaterModal: FC = observer(() => {
             >
               <input
                 type="checkbox"
+                className="read-later-save-styles"
                 checked={readLaterStore.saveStyles}
                 onChange={e => readLaterStore.setSaveStyles(e.target.checked)}
               />

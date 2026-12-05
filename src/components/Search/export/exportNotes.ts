@@ -227,7 +227,15 @@ const buildChapters = async (notes: Note[], filter: SavedFilter, currentSettings
   if (note.cssPath) {
     try { customCss = await loadNoteCss(note.cssPath); } catch { customCss = ''; }
   }
-  const css = `.${className}{font-family:${settings.editorFontFamily};font-size:${settings.editorFontSize};line-height:${settings.editorLineHeight}}.${className} h1{font-family:${settings.titleFontFamily};font-size:${settings.titleFontSize}}.${className} p{margin-bottom:${settings.paragraphSpacing}}${scopeCss(customCss, `.${className}`)}`;
+  // Rule-based sidecars (#83) are anchored at #note-editor-content: scope them
+  // to the chapter and drop the anchor so the rules target the chapter itself
+  // and its descendants. Legacy flat-declaration sidecars have no selectors —
+  // wrap them into a chapter rule (previously they were injected as loose
+  // declarations and silently ignored).
+  const scopedCustomCss = customCss.includes('{')
+    ? scopeCss(customCss, `.${className}`).split('#note-editor-content').join('')
+    : (customCss.trim() ? `.${className}{${customCss}}` : '');
+  const css = `.${className}{font-family:${settings.editorFontFamily};font-size:${settings.editorFontSize};line-height:${settings.editorLineHeight}}.${className} h1{font-family:${settings.titleFontFamily};font-size:${settings.titleFontSize}}.${className} p{margin-bottom:${settings.paragraphSpacing}}${scopedCustomCss}`;
   return { note, content: await buildChapterContent(note, filter), css, className };
 }));
 
