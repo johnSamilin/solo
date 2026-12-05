@@ -20,6 +20,13 @@ export async function loadFromStorage(): Promise<ParseResult> {
   return parseFileStructure(result.structure);
 }
 
+/**
+ * App-managed media folders (uploaded images, voice memos, videos) that live
+ * at the data-folder root. They are storage, not notebooks, and must never be
+ * listed in the sidebar (#78).
+ */
+const SERVICE_FOLDERS = ['assets'];
+
 export function parseFileStructure(structure: FileNode[]): ParseResult {
   const notebooks: Notebook[] = [];
   const notes: Note[] = [];
@@ -72,6 +79,9 @@ export function parseFileStructure(structure: FileNode[]): ParseResult {
   }
 
   for (const node of structure) {
+    if (node.type === 'folder' && SERVICE_FOLDERS.includes(node.name)) {
+      continue;
+    }
     processNode(node, '');
   }
 

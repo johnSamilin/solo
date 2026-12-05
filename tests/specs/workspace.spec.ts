@@ -48,7 +48,6 @@ test.describe('WS — workspace, notebooks, sidebar', () => {
   });
 
   test('WS-06 assets folder is not listed as a notebook in the sidebar (#78)', async ({}, testInfo) => {
-    test.fail(true, 'open bug #78: read-structure returns assets/ as a notebook and the sidebar renders it; remove annotation when fixed');
     app = await launchSolo(testInfo, { fixture: 'basic' });
     await expect(app.page.locator('.notebook-name', { hasText: 'Inbox' })).toBeVisible();
     const names = await app.page.locator('.notebook-name').allTextContents();
