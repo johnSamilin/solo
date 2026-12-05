@@ -54,7 +54,6 @@ test.describe('TAG — tag management (Settings → Tags)', () => {
   });
 
   test('TAG-06 editing tags must not drop sourceUrl (#84)', async ({}, testInfo) => {
-    test.fail(true, 'open bug #84: renameTag rebuilds metadata without sourceUrl; remove annotation when fixed');
     app = await launchSolo(testInfo, { fixture: 'tagged' });
     await openSettingsTab(app.page, 'tags');
     await renameTag(app.page, 'src tag', 'src tag renamed');

@@ -229,6 +229,7 @@ export class NotesStore {
       createdAt: new Date(note.createdAt).toISOString().split('T')[0],
       theme: note.theme,
       paragraphTags: paragraphTags.length > 0 ? paragraphTags : [],
+      sourceUrl: note.sourceUrl,
     };
 
     try {
@@ -625,6 +626,7 @@ export class NotesStore {
         createdAt: new Date(note.createdAt).toISOString().split('T')[0],
         theme: note.theme,
         paragraphTags: note.paragraphTags,
+        sourceUrl: note.sourceUrl,
       };
       let needsUpdate = false;
       if (hasTag) {

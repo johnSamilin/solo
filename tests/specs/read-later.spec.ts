@@ -41,7 +41,6 @@ test.describe('RL — read later', () => {
   });
 
   test('RL-04 editing tags of a read-later note must not drop sourceUrl (#84)', async ({}, testInfo) => {
-    test.fail(true, 'open bug #84: applying paragraph tags rebuilds metadata without sourceUrl; remove annotation when fixed');
     app = await launchSolo(testInfo, { fixture: 'basic' });
     const url = `${server!.baseUrl}/article.html`;
     await saveReadLater(app.page, url, 'Inbox');
